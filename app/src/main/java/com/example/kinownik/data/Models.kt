@@ -1,5 +1,10 @@
 package com.example.kinownik.data
 
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
 enum class TitleType {
     MOVIE,
     SERIES
@@ -11,8 +16,24 @@ enum class TitleStatus {
     WATCHED
 }
 
+@Entity
+data class Place(
+    @PrimaryKey(autoGenerate = true) val id: Int,
+    val name: String,
+    val latitude: Double?,
+    val longitude: Double?
+)
+
+@Entity
+data class Genre(
+    @PrimaryKey(autoGenerate = true) val id: Int,
+    val name: String,
+    val tmdbId: Int?
+)
+
+@Entity
 data class Title(
-    val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int,
     val tmdbId: Int?,
     val name: String,
     val year: String,
@@ -27,8 +48,15 @@ data class Title(
     val soundtrackPath: String?
 )
 
+@Entity(
+    foreignKeys = [
+        ForeignKey(entity = Title::class, parentColumns = ["id"], childColumns = ["titleId"]),
+        ForeignKey(entity = Place::class, parentColumns = ["id"], childColumns = ["placeId"])
+    ],
+    indices = [Index("titleId"), Index("placeId")]
+)
 data class Session(
-    val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int,
     val titleId: Int,
     val date: String,
     val watchedRange: String,
@@ -36,19 +64,14 @@ data class Session(
     val photoPath: String?
 )
 
-data class Place(
-    val id: Int,
-    val name: String,
-    val latitude: Double?,
-    val longitude: Double?
+@Entity(
+    primaryKeys = ["titleId", "genreId"],
+    foreignKeys = [
+        ForeignKey(entity = Title::class, parentColumns = ["id"], childColumns = ["titleId"]),
+        ForeignKey(entity = Genre::class, parentColumns = ["id"], childColumns = ["genreId"])
+    ],
+    indices = [Index("genreId")]
 )
-
-data class Genre(
-    val id: Int,
-    val name: String,
-    val tmdbId: Int?
-)
-
 data class TitleGenre(
     val titleId: Int,
     val genreId: Int

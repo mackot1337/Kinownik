@@ -1,44 +1,28 @@
 package com.example.kinownik.viewmodels
 
 import androidx.lifecycle.ViewModel
+import com.example.kinownik.data.KinownikRepository
 import com.example.kinownik.data.Place
-import com.example.kinownik.data.SampleData
 import com.example.kinownik.data.Session
 import com.example.kinownik.data.Title
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class LibraryViewModel : ViewModel() {
-    val sessions = MutableStateFlow(listOf<Session>())
-    val titles = MutableStateFlow(listOf<Title>())
-    val places = MutableStateFlow(listOf<Place>())
+    private val repo = KinownikRepository.get()
+    val sessions = repo.sessions()
+    val titles = repo.titles()
+    val places = repo.places()
     val query = MutableStateFlow("")
 
-    init {
-        val sessionCopy = ArrayList<Session>()
-        for (session in SampleData.sessions) {
-            sessionCopy.add(session)
-        }
-        sessionCopy.sortByDescending { session -> session.date }
-        sessions.value = sessionCopy
-
-        val titleCopy = ArrayList<Title>()
-        for (title in SampleData.titles) {
-            titleCopy.add(title)
-        }
-        titles.value = titleCopy
-
-        val placeCopy = ArrayList<Place>()
-        for (place in SampleData.places) {
-            placeCopy.add(place)
-        }
-        places.value = placeCopy
-    }
-
-    fun visibleSessions(): List<Session> {
-        val text = query.value.trim()
+    fun visibleSessions(
+        sessions: List<Session>,
+        titles: List<Title>,
+        query: String
+    ): List<Session> {
+        val text = query.trim()
         val result = ArrayList<Session>()
-        for (session in sessions.value) {
-            val name = titleName(session.titleId)
+        for (session in sessions) {
+            val name = titleName(titles, session.titleId)
             val matches = text.isEmpty() || name.contains(text, ignoreCase = true)
             if (matches) {
                 result.add(session)
@@ -47,8 +31,8 @@ class LibraryViewModel : ViewModel() {
         return result
     }
 
-    fun titleOf(titleId: Int): Title? {
-        for (title in titles.value) {
+    fun titleOf(titles: List<Title>, titleId: Int): Title? {
+        for (title in titles) {
             if (title.id == titleId) {
                 return title
             }
@@ -56,19 +40,19 @@ class LibraryViewModel : ViewModel() {
         return null
     }
 
-    fun titleName(titleId: Int): String {
-        val title = titleOf(titleId)
+    fun titleName(titles: List<Title>, titleId: Int): String {
+        val title = titleOf(titles, titleId)
         if (title == null) {
             return ""
         }
         return title.name
     }
 
-    fun placeName(placeId: Int?): String {
+    fun placeName(places: List<Place>, placeId: Int?): String {
         if (placeId == null) {
             return ""
         }
-        for (place in places.value) {
+        for (place in places) {
             if (place.id == placeId) {
                 return place.name
             }

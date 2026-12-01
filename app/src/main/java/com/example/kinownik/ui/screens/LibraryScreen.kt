@@ -20,7 +20,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.kinownik.data.Place
 import com.example.kinownik.data.Session
+import com.example.kinownik.data.Title
 import com.example.kinownik.data.dateInPolish
 import com.example.kinownik.data.monthName
 import com.example.kinownik.data.statusLabel
@@ -34,6 +36,9 @@ fun LibraryScreen(
     onSearch: () -> Unit
 ) {
     val model: LibraryViewModel = viewModel()
+    val sessions = model.sessions.collectAsState(initial = emptyList<Session>()).value
+    val titles = model.titles.collectAsState(initial = emptyList<Title>()).value
+    val places = model.places.collectAsState(initial = emptyList<Place>()).value
     val query = model.query.collectAsState().value
     Scaffold(
         topBar = {
@@ -65,13 +70,13 @@ fun LibraryScreen(
                 label = { Text(text = "Szukaj tytułu w bibliotece") }
             )
             var lastMonth = ""
-            for (session in model.visibleSessions()) {
+            for (session in model.visibleSessions(sessions, titles, query)) {
                 val month = monthName(session.date)
                 if (month != lastMonth) {
                     Text(text = month, modifier = Modifier.padding(top = 16.dp))
                     lastMonth = month
                 }
-                SessionButton(session, model, onOpenTitle)
+                SessionButton(session, titles, places, model, onOpenTitle)
             }
         }
     }
@@ -80,14 +85,16 @@ fun LibraryScreen(
 @Composable
 private fun SessionButton(
     session: Session,
+    titles: List<Title>,
+    places: List<Place>,
     model: LibraryViewModel,
     onOpenTitle: (Int) -> Unit
 ) {
-    val title = model.titleOf(session.titleId)
+    val title = model.titleOf(titles, session.titleId)
     val name = if (title == null) "" else title.name
     val status = if (title == null) "" else statusLabel(title.status)
     val rating = if (title == null || title.myRating == null) "brak oceny" else "${title.myRating}/10"
-    val place = model.placeName(session.placeId)
+    val place = model.placeName(places, session.placeId)
     Button(onClick = { onOpenTitle(session.titleId) }, modifier = Modifier.padding(8.dp)) {
         Text(text = "$name  ${dateInPolish(session.date)}  ${session.watchedRange}  $status  $rating  $place")
     }

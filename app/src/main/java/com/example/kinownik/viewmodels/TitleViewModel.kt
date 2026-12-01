@@ -2,36 +2,24 @@ package com.example.kinownik.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.example.kinownik.data.SampleData
-import com.example.kinownik.data.Session
-import com.example.kinownik.data.Title
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.kinownik.data.Genre
+import com.example.kinownik.data.KinownikRepository
+import com.example.kinownik.data.Place
+import com.example.kinownik.data.TitleGenre
 
 class TitleViewModel(private val titleId: Int) : ViewModel() {
-    val title = MutableStateFlow<Title?>(null)
-    val sessions = MutableStateFlow(listOf<Session>())
+    private val repo = KinownikRepository.get()
+    val title = repo.title(titleId)
+    val sessions = repo.sessionsOf(titleId)
+    val places = repo.places()
+    val genres = repo.genres()
+    val titleGenres = repo.titleGenres(titleId)
 
-    init {
-        for (item in SampleData.titles) {
-            if (item.id == titleId) {
-                title.value = item
-            }
-        }
-        val found = ArrayList<Session>()
-        for (session in SampleData.sessions) {
-            if (session.titleId == titleId) {
-                found.add(session)
-            }
-        }
-        found.sortByDescending { session -> session.date }
-        sessions.value = found
-    }
-
-    fun placeName(placeId: Int?): String {
+    fun placeName(places: List<Place>, placeId: Int?): String {
         if (placeId == null) {
             return ""
         }
-        for (place in SampleData.places) {
+        for (place in places) {
             if (place.id == placeId) {
                 return place.name
             }
@@ -39,13 +27,13 @@ class TitleViewModel(private val titleId: Int) : ViewModel() {
         return ""
     }
 
-    fun genreNames(): String {
+    fun genreNames(genres: List<Genre>, links: List<TitleGenre>): String {
         var text = ""
-        for (link in SampleData.titleGenres) {
+        for (link in links) {
             if (link.titleId != titleId) {
                 continue
             }
-            for (genre in SampleData.genres) {
+            for (genre in genres) {
                 if (genre.id != link.genreId) {
                     continue
                 }

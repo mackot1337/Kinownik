@@ -18,6 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.kinownik.data.Genre
+import com.example.kinownik.data.Place
+import com.example.kinownik.data.Session
+import com.example.kinownik.data.TitleGenre
 import com.example.kinownik.data.dateInPolish
 import com.example.kinownik.data.statusLabel
 import com.example.kinownik.data.typeLabel
@@ -46,13 +50,18 @@ fun TitleScreen(
             )
         }
     ) { padding ->
-        val title = model.title.collectAsState().value
-        val sessions = model.sessions.collectAsState().value
+        val title = model.title.collectAsState(initial = null).value
+        val sessions = model.sessions.collectAsState(initial = emptyList<Session>()).value
+        val places = model.places.collectAsState(initial = emptyList<Place>()).value
+        val genres = model.genres.collectAsState(initial = emptyList<Genre>()).value
+        val links = model.titleGenres.collectAsState(initial = emptyList<TitleGenre>()).value
         if (title == null) {
-            Text(
-                text = "Nie ma takiego tytułu.",
-                modifier = Modifier.padding(padding).padding(20.dp)
-            )
+            if (titleId == 0) {
+                Text(
+                    text = "Nie ma takiego tytułu.",
+                    modifier = Modifier.padding(padding).padding(20.dp)
+                )
+            }
         } else {
             val rating = if (title.myRating == null) "brak" else "${title.myRating}/10"
             Column(
@@ -68,10 +77,10 @@ fun TitleScreen(
                 Text(text = "Czas albo sezony: ${title.runtimeOrSeasons}")
                 Text(text = "Ocena widzów: ${title.audienceRating}")
                 Text(text = "Moja ocena: $rating")
-                Text(text = "Gatunki: ${model.genreNames()}")
+                Text(text = "Gatunki: ${model.genreNames(genres, links)}")
                 Text(text = "Seanse", modifier = Modifier.padding(top = 16.dp))
                 for (session in sessions) {
-                    val place = model.placeName(session.placeId)
+                    val place = model.placeName(places, session.placeId)
                     val placeText = if (place.isEmpty()) "bez miejsca" else place
                     Text(text = "${dateInPolish(session.date)}  ${session.watchedRange}  $placeText")
                 }

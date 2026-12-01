@@ -31,7 +31,7 @@ fun WatchlistScreen(
     onSearch: () -> Unit
 ) {
     val model: WatchlistViewModel = viewModel()
-    val titles = model.titles.collectAsState().value
+    val titles = model.titles.collectAsState(initial = emptyList<Title>()).value
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(text = "Do obejrzenia") })
