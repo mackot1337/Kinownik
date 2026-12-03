@@ -39,13 +39,6 @@ class Converters {
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): KinownikDao
 
-    open override fun clearAllTables() {
-    }
-
-    open override fun createInvalidationTracker(): InvalidationTracker {
-        error("Nie używane")
-    }
-
     companion object {
         private var instance: AppDatabase? = null
 
